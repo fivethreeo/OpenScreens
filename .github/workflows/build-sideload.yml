@@ -1,0 +1,39 @@
+name: Build SideStore IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Build the unsigned device app
+        run: >
+          xcodebuild build
+          -project OpenScreens.xcodeproj
+          -scheme "OpenScreens iOS"
+          -configuration Release
+          -destination 'generic/platform=iOS'
+          -derivedDataPath "$RUNNER_TEMP/openscreens-build"
+          CODE_SIGNING_ALLOWED=NO
+          'OTHER_SWIFT_FLAGS=$(inherited) -D OPENSCREENS_IOS_26_SDK'
+      - name: Package the SideStore IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/openscreens-ipa/Payload"
+          ditto "$RUNNER_TEMP/openscreens-build/Build/Products/Release-iphoneos/OpenScreens.app" \
+            "$RUNNER_TEMP/openscreens-ipa/Payload/OpenScreens.app"
+          cd "$RUNNER_TEMP/openscreens-ipa"
+          zip -qry OpenScreens.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openscreens-ios-sidestore-ipa
+          path: ${{ runner.temp }}/openscreens-ipa/OpenScreens.ipa
+          if-no-files-found: error
+          compression-level: 0

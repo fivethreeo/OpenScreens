@@ -69,6 +69,7 @@ final class ExternalDisplayAccessoryController: UIViewController {
     }
 
     private func register() {
+        #if !OPENSCREENS_IOS_26_SDK
         guard #available(iOS 27.0, *), registration == nil else { return }
         let configuration = UISceneConfiguration(
             name: "External Display", sessionRole: .windowExternalDisplayNonInteractive)
@@ -76,13 +77,16 @@ final class ExternalDisplayAccessoryController: UIViewController {
         let registration = registerSceneAccessory(.externalNonInteractive(sceneConfiguration: configuration))
         registration.isEnabled = true
         self.registration = registration
+        #endif
     }
 
     private func unregister() {
+        #if !OPENSCREENS_IOS_26_SDK
         guard #available(iOS 27.0, *),
               let registration = registration as? UISceneAccessoryRegistration else { return }
         unregisterSceneAccessory(registration)
         self.registration = nil
+        #endif
     }
 }
 

@@ -576,6 +576,16 @@ The Xcode project is generated from [`project.yml`](project.yml) with
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) and checked in, so you only
 need XcodeGen if you change the project's structure.
 
+### Sideload with SideStore
+
+In GitHub Actions, run **Build SideStore IPA**, then download the
+`openscreens-ios-sidestore-ipa` artifact from the completed run. Extract
+`OpenScreens.ipa` from the downloaded ZIP and select it with **+** in
+SideStore's **My Apps** tab on your iPhone or iPad. SideStore signs the app
+for you; no store source is needed. iCloud sync may be unavailable with
+SideStore signing. This build uses Xcode 26, so it does not include the
+iOS 27 foldable and external-display integrations.
+
 ### Tests
 
 ```sh
